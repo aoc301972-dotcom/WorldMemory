@@ -10,12 +10,26 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
       - run: pip install -r requirements.txt pyinstaller pillow
+      - run: python -c "import sentencepiece, ctranslate2, argostranslate.translate"
       - run: python -m py_compile app.py sources.py translator.py
       - run: python make_icon.py
-      - run: pyinstaller --noconfirm --onefile --windowed --name WorldMemory --icon world.ico --add-data "world.ico;." --collect-all argostranslate --collect-all ctranslate2 --collect-all stanza --collect-all sentencepiece --collect-all spacy app.py
+      - run: pyinstaller --noconfirm --onedir --windowed --name WorldMemory --icon world.ico --add-data "world.ico;." --collect-all argostranslate --collect-all ctranslate2 --collect-all stanza --collect-all sentencepiece --collect-all spacy --collect-all torch --copy-metadata argostranslate --copy-metadata sentencepiece app.py
+      - name: Include Visual C++ runtime
+        shell: pwsh
+        run: |
+          $dest = "dist/WorldMemory/_internal"
+          foreach ($dll in @("msvcp140.dll","msvcp140_1.dll","msvcp140_2.dll","vcruntime140.dll","vcruntime140_1.dll","concrt140.dll")) {
+            $src = Join-Path $env:WINDIR "System32/$dll"
+            if (Test-Path $src) { Copy-Item $src $dest -Force }
+          }
+      - name: Test packaged translation imports
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist/WorldMemory/WorldMemory.exe" -ArgumentList "--self-test" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Packaged translation self-test failed: $($p.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
           name: WorldMemory-Windows
-          path: dist/WorldMemory.exe
+          path: dist/WorldMemory/
