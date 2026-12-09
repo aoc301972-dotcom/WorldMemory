@@ -11,9 +11,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt pyinstaller
-      - run: python -m py_compile app.py sources.py
-      - run: pyinstaller --noconfirm --onefile --windowed --name WorldMemory app.py
+      - run: pip install -r requirements.txt pyinstaller pillow
+      - run: python -m py_compile app.py sources.py translator.py
+      - run: python make_icon.py
+      - run: pyinstaller --noconfirm --onefile --windowed --name WorldMemory --icon world.ico --add-data "world.ico;." --collect-all argostranslate --collect-all ctranslate2 --collect-all stanza --collect-all sentencepiece --collect-all spacy app.py
       - uses: actions/upload-artifact@v4
         with:
           name: WorldMemory-Windows
