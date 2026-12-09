@@ -1,9 +1,9 @@
 import sqlite3
 from pathlib import Path
-import argostranslate.package as pkg
-import argostranslate.translate as tr
 
 def translate_rows(rows, root, progress=lambda s:None, languages=None):
+    import argostranslate.package as pkg
+    import argostranslate.translate as tr
     db=sqlite3.connect(str(Path(root)/'translations.sqlite'))
     db.execute('CREATE TABLE IF NOT EXISTS translations (lang TEXT, original TEXT, arabic TEXT, PRIMARY KEY(lang,original))')
     errors={}
