@@ -1,0 +1,10 @@
+from PIL import Image,ImageDraw
+im=Image.new('RGBA',(256,256),(0,0,0,0))
+d=ImageDraw.Draw(im)
+d.rounded_rectangle((4,4,252,252),radius=52,fill='#10243b')
+d.ellipse((30,30,226,226),fill='#184d70',outline='#d6e8f4',width=7)
+d.ellipse((80,30,176,226),outline='#d6e8f4',width=5)
+for y in (85,128,171):d.line((40,y,216,y),fill='#d6e8f4',width=5)
+d.ellipse((120,120,238,238),fill='#10243b',outline='#e6c77d',width=8)
+d.line((179,145,179,179,207,193),fill='#e6c77d',width=8,joint='curve')
+im.save('world.ico',sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])
