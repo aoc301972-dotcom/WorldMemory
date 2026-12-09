@@ -24,11 +24,28 @@ jobs:
             $src = Join-Path $env:WINDIR "System32/$dll"
             if (Test-Path $src) { Copy-Item $src $dest -Force }
           }
+      - name: Preserve native wheel DLL directories
+        shell: pwsh
+        run: |
+          $site = python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])"
+          $dest = "dist/WorldMemory/_internal"
+          foreach ($name in @("sentencepiece.libs","sentencepiece","ctranslate2","ctranslate2.libs","numpy.libs","torch/lib")) {
+            $src = Join-Path $site $name
+            if (Test-Path $src) {
+              $target = Join-Path $dest $name
+              New-Item -ItemType Directory -Force -Path $target | Out-Null
+              Get-ChildItem $src -Filter *.dll -File | Copy-Item -Destination $target -Force
+            }
+          }
       - name: Test packaged translation imports
         shell: pwsh
         run: |
           $p = Start-Process -FilePath "dist/WorldMemory/WorldMemory.exe" -ArgumentList "--self-test" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "Packaged translation self-test failed: $($p.ExitCode)" }
+          if ($p.ExitCode -ne 0) {
+            $log = Join-Path $env:LOCALAPPDATA "WorldMemory/self-test.log"
+            if (Test-Path $log) { Get-Content $log }
+            throw "Packaged translation self-test failed: $($p.ExitCode)"
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: WorldMemory-Windows
