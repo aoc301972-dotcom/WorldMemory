@@ -80,4 +80,12 @@ class Window(QWidget):
             if r not in self.favs:self.favs.append(r);self.favfile.write_text(json.dumps(self.favs,ensure_ascii=False),encoding='utf-8')
     def show_favs(self):self.rows=self.favs.copy();self.render()
 if __name__=='__main__':
+    if '--self-test' in sys.argv:
+        try:
+            import sentencepiece, ctranslate2, argostranslate.translate
+        except Exception:
+            import traceback
+            (ROOT/'self-test.log').write_text(traceback.format_exc(),encoding='utf-8')
+            sys.exit(1)
+        sys.exit(0)
     app=QApplication(sys.argv);w=Window();w.show();sys.exit(app.exec())
